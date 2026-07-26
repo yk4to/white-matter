@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v0.5.0
+
+- Always return an object in `data`, using an empty object for missing, empty, invalid, or non-mapping front matter
+- Fix parsing empty front matter blocks
+- Only recognize `---` as a closing delimiter when it occupies a complete line
+- Add TypeScript parser regression tests with Jest
+
 ## v0.4.0
 
 - Make the built-in cache opt-in with `cache: true`

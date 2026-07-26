@@ -2,9 +2,11 @@
 
 `white-matter` is a minimal YAML front matter parser and an alternative to [`gray-matter`](https://github.com/jonschlinkert/gray-matter).
 
-Unlike `gray-matter`, it does not throw when `js-yaml` encounters invalid YAML. Instead, it returns the Markdown content as usual and sets `data` to `undefined`.
+Unlike `gray-matter`, it does not throw when `js-yaml` encounters invalid YAML. Instead, it returns the Markdown content as usual and sets `data` to an empty object.
 
 This is useful when processing should continue even if the front matter is invalid, for example in Markdown editor plugins.
+
+`data` is always an object. It is empty when the input has no front matter, the front matter is empty or invalid, or the parsed YAML document is not a mapping.
 
 ## Installation
 

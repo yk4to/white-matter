@@ -1,6 +1,7 @@
 import yaml from 'js-yaml';
 
-type MatterResult = { content: string; data: unknown; };
+type MatterData = Record<string, unknown>;
+type MatterResult = { content: string; data: MatterData; };
 type MatterOptions = { cache?: boolean; };
 type Matter = ((markdown: string, options?: MatterOptions) => MatterResult) & {
   cache: Record<string, MatterResult>;
@@ -12,12 +13,12 @@ type Matter = ((markdown: string, options?: MatterOptions) => MatterResult) & {
   *
   * @param {string} markdown Markdown string to parse.
   * @param {{ cache?: boolean }} [options] Parsing options.
-  * @returns {{ content: string, data: unknown }} The markdown content and the front matter data.
+  * @returns {{ content: string, data: Record<string, unknown> }} The Markdown content and front matter data.
   */
 const matter = ((markdown: string, options: MatterOptions = {}): MatterResult => {
-  // If the markdown is empty, return empty content and undefined data
+  // Avoid parsing an empty string while keeping data safe to access.
   if (markdown === '') {
-    return { content: markdown, data: undefined };
+    return { content: markdown, data: {} };
   }
 
   if (options.cache !== true) {
@@ -39,22 +40,21 @@ const parseMatter = (markdown: string): MatterResult => {
   const normalizedMarkdown =
     markdown.charCodeAt(0) === 0xFEFF ? markdown.slice(1) : markdown;
 
-  // If there's no front matter, return the original markdown and undefined data
+  // If there's no front matter, return the original Markdown and empty data.
   if (!normalizedMarkdown.startsWith(open)) {
-    return { content: normalizedMarkdown, data: undefined };
+    return { content: normalizedMarkdown, data: {} };
   }
 
   const lineBreak = normalizedMarkdown.startsWith('\r\n', open.length)
     ? '\r\n'
     : '\n';
   if (!normalizedMarkdown.startsWith(lineBreak, open.length)) {
-    return { content: normalizedMarkdown, data: undefined };
+    return { content: normalizedMarkdown, data: {} };
   }
 
-  const close = lineBreak + open;
   const str = normalizedMarkdown.slice(open.length + lineBreak.length);
   const len = str.length;
-  let closeIndex = str.indexOf(close);
+  let closeIndex = findClosingDelimiter(str, open, lineBreak);
   if (closeIndex === -1) {
     closeIndex = len;
   }
@@ -62,7 +62,7 @@ const parseMatter = (markdown: string): MatterResult => {
 
   let content = '';
   if (closeIndex !== len) {
-    content = str.slice(closeIndex + close.length);
+    content = str.slice(closeIndex + open.length);
     if (content[0] === '\r') {
       content = content.slice(1);
     }
@@ -73,17 +73,52 @@ const parseMatter = (markdown: string): MatterResult => {
 
   const block = frontMatter.replace(/^\s*#[^\n]+/gm, '').trim();
   if (block === '') {
-    return { content, data: undefined };
+    return { content, data: {} };
   }
 
-  let data: unknown;
   try {
-    data = yaml.load(frontMatter);
+    const parsedData = yaml.load(frontMatter);
+    return { content, data: isMatterData(parsedData) ? parsedData : {} };
   } catch (err) {
-    data = undefined;
+    return { content, data: {} };
+  }
+};
+
+const findClosingDelimiter = (
+  markdown: string,
+  delimiter: string,
+  lineBreak: string,
+): number => {
+  const first = markdown.indexOf(lineBreak + delimiter);
+  let index = markdown.startsWith(delimiter)
+    ? 0
+    : first === -1
+      ? -1
+      : first + lineBreak.length;
+
+  while (index !== -1) {
+    const afterDelimiter = index + delimiter.length;
+    if (
+      (index === 0 || markdown.slice(index - lineBreak.length, index) === lineBreak) &&
+      (afterDelimiter === markdown.length || markdown.startsWith(lineBreak, afterDelimiter))
+    ) {
+      return index;
+    }
+
+    const next = markdown.indexOf(lineBreak + delimiter, index + delimiter.length);
+    index = next === -1 ? -1 : next + lineBreak.length;
   }
 
-  return { content, data };
+  return -1;
+};
+
+const isMatterData = (value: unknown): value is MatterData => {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
 };
 
 matter.cache = Object.create(null) as Record<string, MatterResult>;
