@@ -1,4 +1,4 @@
-import yaml from 'js-yaml';
+import { load } from 'js-yaml';
 
 type MatterData = Record<string, unknown>;
 type MatterResult = { content: string; data: MatterData; };
@@ -77,7 +77,7 @@ const parseMatter = (markdown: string): MatterResult => {
   }
 
   try {
-    const parsedData = yaml.load(frontMatter);
+    const parsedData = load(frontMatter);
     return { content, data: isMatterData(parsedData) ? parsedData : {} };
   } catch (err) {
     return { content, data: {} };

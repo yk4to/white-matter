@@ -6,6 +6,11 @@
 - Fix the default import in Node.js ES modules, which returned `{ default: matter }` instead of the function
 - **Breaking:** `require('white-matter')` returns the function itself instead of `{ default: matter }`
 - **Breaking:** Files under `dist` can no longer be imported directly
+- **Breaking:** Update `js-yaml` to v5, which follows the YAML 1.2 core schema
+  - Dates are strings instead of `Date` objects
+  - Merge keys (`<<`) are not expanded
+  - Binary integers such as `0b11` are strings
+  - Front matter with `!!binary`, `!!set`, `!!omap` or `!!pairs`, or with a list or mapping as a key, is invalid, so `data` is empty
 
 ## v0.5.0
 
