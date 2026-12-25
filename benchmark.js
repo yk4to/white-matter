@@ -1,6 +1,8 @@
-const { Suite } = require('benchmark')
-const grayMatter = require('gray-matter')
-const whiteMatter = require('./dist').default
+import Benchmark from 'benchmark'
+import grayMatter from 'gray-matter'
+import whiteMatter from './dist/index.mjs'
+
+const { Suite } = Benchmark
 
 const FIXTURE_COUNT = 1000
 const sharedMarkdown = '---\nfoo: bar\nbaz: qux\n---\n# Hello World\n\nThis is a test.'

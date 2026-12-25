@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Unreleased
+
+- Publish as an ES module, with a CommonJS build for `require()`
+- Fix the default import in Node.js ES modules, which returned `{ default: matter }` instead of the function
+- **Breaking:** `require('white-matter')` returns the function itself instead of `{ default: matter }`
+- **Breaking:** Files under `dist` can no longer be imported directly
+
 ## v0.5.0
 
 - Always return an object in `data`, using an empty object for missing, empty, invalid, or non-mapping front matter
