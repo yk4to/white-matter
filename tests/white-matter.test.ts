@@ -61,6 +61,31 @@ describe('matter', () => {
     });
   });
 
+  test.each([
+    '---\n\n# Heading\n\nContent.\n',
+    '---\ntitle: a\n',
+    '---\ntitle: a\n----\nContent.',
+    '---\ntitle: a\n---foo\nContent.',
+    '---\ntitle: a\n ---\nContent.',
+    '---',
+    '---\n',
+  ])('keeps the content when the front matter is not closed: %j', (markdown) => {
+    expect(matter(markdown)).toEqual({ content: markdown, data: {} });
+  });
+
+  test.each([
+    '--- \ntitle: a\n---\nContent.',
+    '---\ntitle: a\n--- \nContent.',
+    '---\t\ntitle: a\n---\t \nContent.',
+    '--- \r\ntitle: a\r\n--- \r\nContent.',
+  ])('allows spaces and tabs after delimiters: %j', (markdown) => {
+    expect(matter(markdown)).toEqual({ content: 'Content.', data: { title: 'a' } });
+  });
+
+  test('allows spaces after a closing delimiter at the end of the input', () => {
+    expect(matter('---\ntitle: a\n--- ')).toEqual({ content: '', data: { title: 'a' } });
+  });
+
   test('supports CRLF delimiters and a BOM', () => {
     expect(matter('\uFEFF---\r\ntitle: Front Matter\r\n---\r\nContent.')).toEqual({
       content: 'Content.',

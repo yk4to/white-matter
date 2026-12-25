@@ -35,41 +35,26 @@ const matter = ((markdown: string, options: MatterOptions = {}): MatterResult =>
   }
 }) as Matter;
 
+const OPENING_DELIMITER = /^---[ \t]*\r?\n/;
+const CLOSING_DELIMITER = /^---[ \t]*(?:\r?\n|$)/m;
+
 const parseMatter = (markdown: string): MatterResult => {
-  const open = '---';
   const normalizedMarkdown =
     markdown.charCodeAt(0) === 0xFEFF ? markdown.slice(1) : markdown;
 
-  // If there's no front matter, return the original Markdown and empty data.
-  if (!normalizedMarkdown.startsWith(open)) {
+  const open = OPENING_DELIMITER.exec(normalizedMarkdown);
+  if (!open) {
     return { content: normalizedMarkdown, data: {} };
   }
 
-  const lineBreak = normalizedMarkdown.startsWith('\r\n', open.length)
-    ? '\r\n'
-    : '\n';
-  if (!normalizedMarkdown.startsWith(lineBreak, open.length)) {
+  const str = normalizedMarkdown.slice(open[0].length);
+  const close = CLOSING_DELIMITER.exec(str);
+  if (!close) {
     return { content: normalizedMarkdown, data: {} };
   }
 
-  const str = normalizedMarkdown.slice(open.length + lineBreak.length);
-  const len = str.length;
-  let closeIndex = findClosingDelimiter(str, open, lineBreak);
-  if (closeIndex === -1) {
-    closeIndex = len;
-  }
-  const frontMatter = str.slice(0, closeIndex);
-
-  let content = '';
-  if (closeIndex !== len) {
-    content = str.slice(closeIndex + open.length);
-    if (content[0] === '\r') {
-      content = content.slice(1);
-    }
-    if (content[0] === '\n') {
-      content = content.slice(1);
-    }
-  }
+  const frontMatter = str.slice(0, close.index);
+  const content = str.slice(close.index + close[0].length);
 
   const block = frontMatter.replace(/^\s*#[^\n]+/gm, '').trim();
   if (block === '') {
@@ -82,34 +67,6 @@ const parseMatter = (markdown: string): MatterResult => {
   } catch (err) {
     return { content, data: {} };
   }
-};
-
-const findClosingDelimiter = (
-  markdown: string,
-  delimiter: string,
-  lineBreak: string,
-): number => {
-  const first = markdown.indexOf(lineBreak + delimiter);
-  let index = markdown.startsWith(delimiter)
-    ? 0
-    : first === -1
-      ? -1
-      : first + lineBreak.length;
-
-  while (index !== -1) {
-    const afterDelimiter = index + delimiter.length;
-    if (
-      (index === 0 || markdown.slice(index - lineBreak.length, index) === lineBreak) &&
-      (afterDelimiter === markdown.length || markdown.startsWith(lineBreak, afterDelimiter))
-    ) {
-      return index;
-    }
-
-    const next = markdown.indexOf(lineBreak + delimiter, index + delimiter.length);
-    index = next === -1 ? -1 : next + lineBreak.length;
-  }
-
-  return -1;
 };
 
 const isMatterData = (value: unknown): value is MatterData => {

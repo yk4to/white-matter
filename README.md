@@ -6,6 +6,8 @@ Unlike `gray-matter`, it does not throw when `js-yaml` encounters invalid YAML. 
 
 This is useful when processing should continue even if the front matter is invalid, for example in Markdown editor plugins.
 
+Input without a closing `---` is treated as having no front matter, so `content` keeps the whole text.
+
 `data` is always an object. It is empty when the input has no front matter, the front matter is empty or invalid, or the parsed YAML document is not a mapping.
 
 ## Installation
