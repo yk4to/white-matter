@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v0.6.0
 
 - Publish as an ES module, with a CommonJS build for `require()`
 - Fix the default import in Node.js ES modules, which returned `{ default: matter }` instead of the function
