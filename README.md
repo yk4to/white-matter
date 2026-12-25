@@ -28,17 +28,6 @@ console.log(matter('---\ntitle: Front Matter\n---\nThis is content.'));
 // -> { content: 'This is content.', data: { title: 'Front Matter' } }
 ```
 
-By default, `white-matter` does not cache parse results.
-You can enable a simple built-in cache for repeated identical inputs.
-
-```typescript
-import matter from 'white-matter';
-
-console.log(matter('---\ntitle: Front Matter\n---\nThis is content.', { cache: true }));
-```
-
-Call `matter.clearCache()` to reset it.
-
 ## Benchmark
 
 Run the benchmark with:
@@ -47,22 +36,14 @@ Run the benchmark with:
 npm run benchmark
 ```
 
-The benchmark reports two separate scenarios:
-
-- `Cold parse`: unique input with `white-matter` cache disabled, for parser-to-parser comparison
-- `Warm parse`: identical input with `white-matter` cache enabled, for repeated parse workloads
+The benchmark parses unique inputs, with the `gray-matter` cache disabled.
 
 Example output:
 
 ```
-Cold parse (unique input, cache disabled)
-gray-matter x 434,280 ops/sec ±0.17% (101 runs sampled)
-white-matter x 754,335 ops/sec ±0.14% (99 runs sampled)
-Fastest is white-matter
-
-Warm parse (identical input, cache enabled)
-gray-matter x 1,902,103 ops/sec ±0.84% (98 runs sampled)
-white-matter x 104,284,156 ops/sec ±3.14% (89 runs sampled)
+Parse unique input
+gray-matter x 420,271 ops/sec ±0.60% (95 runs sampled)
+white-matter x 591,316 ops/sec ±0.45% (95 runs sampled)
 Fastest is white-matter
 ```
 

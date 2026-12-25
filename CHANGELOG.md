@@ -8,6 +8,7 @@
 - **Breaking:** `require('white-matter')` returns the function itself instead of `{ default: matter }`
 - **Breaking:** Files under `dist` can no longer be imported directly
 - **Breaking:** Treat input without a closing `---` as having no front matter, keeping the whole text in `content`
+- **Breaking:** Remove the built-in cache: the `cache` option, `matter.cache` and `matter.clearCache()`
 - **Breaking:** Update `js-yaml` to v5, which follows the YAML 1.2 core schema
   - Dates are strings instead of `Date` objects
   - Merge keys (`<<`) are not expanded

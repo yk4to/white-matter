@@ -92,13 +92,4 @@ describe('matter', () => {
       data: { title: 'Front Matter' },
     });
   });
-
-  test('returns cached results only when caching is enabled', () => {
-    matter.clearCache();
-    const uncached = matter('Markdown content.');
-    expect(matter('Markdown content.')).not.toBe(uncached);
-
-    const cached = matter('Markdown content.', { cache: true });
-    expect(matter('Markdown content.', { cache: true })).toBe(cached);
-  });
 });
