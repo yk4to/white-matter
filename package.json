@@ -67,6 +67,7 @@
     "@types/benchmark": "^2.1.5",
     "@types/jest": "^30.0.0",
     "benchmark": "^2.1.4",
+    "fast-check": "^4.11.1",
     "gray-matter": "^4.0.3",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15",
