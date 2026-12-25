@@ -4,7 +4,7 @@ type MatterData = Record<string, unknown>;
 type MatterResult = { content: string; data: MatterData; };
 
 const OPENING_DELIMITER = /^---[ \t]*\r?\n/;
-const CLOSING_DELIMITER = /^---[ \t]*(?:\r?\n|$)/m;
+const CLOSING_DELIMITER = /(^|\n)---[ \t]*(?:\r?\n|$)/;
 
 /**
   * Extracts the front matter and content from a markdown string.
@@ -27,13 +27,8 @@ const matter = (markdown: string): MatterResult => {
     return { content: normalizedMarkdown, data: {} };
   }
 
-  const frontMatter = str.slice(0, close.index);
+  const frontMatter = str.slice(0, close.index + close[1].length);
   const content = str.slice(close.index + close[0].length);
-
-  const block = frontMatter.replace(/^\s*#[^\n]+/gm, '').trim();
-  if (block === '') {
-    return { content, data: {} };
-  }
 
   try {
     const parsedData = load(frontMatter);

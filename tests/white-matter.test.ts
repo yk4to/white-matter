@@ -86,6 +86,17 @@ describe('matter', () => {
     expect(matter('---\ntitle: a\n--- ')).toEqual({ content: '', data: { title: 'a' } });
   });
 
+  test('does not treat Unicode line separators as line breaks', () => {
+    const markdown = '---\ntitle: a\u2028---\nContent.';
+    expect(matter(markdown)).toEqual({ content: markdown, data: {} });
+  });
+
+  test('parses many blank lines in linear time', () => {
+    const start = performance.now();
+    expect(matter(`---\n${'\n'.repeat(100_000)}title: a\n---\n`).data).toEqual({ title: 'a' });
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   test('supports CRLF delimiters and a BOM', () => {
     expect(matter('\uFEFF---\r\ntitle: Front Matter\r\n---\r\nContent.')).toEqual({
       content: 'Content.',

@@ -5,6 +5,7 @@
 - Publish as an ES module, with a CommonJS build for `require()`
 - Fix the default import in Node.js ES modules, which returned `{ default: matter }` instead of the function
 - Allow spaces and tabs after the `---` delimiters
+- Fix slow parsing of front matter with many blank lines
 - **Breaking:** `require('white-matter')` returns the function itself instead of `{ default: matter }`
 - **Breaking:** Files under `dist` can no longer be imported directly
 - **Breaking:** Treat input without a closing `---` as having no front matter, keeping the whole text in `content`
